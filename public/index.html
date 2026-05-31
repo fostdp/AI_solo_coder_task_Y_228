@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代石拱桥建造模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏛️ 古代石拱桥建造模拟</h1>
+            <p class="subtitle">调节参数，模拟建造，见证千年智慧</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="bridgeCanvas" width="1000" height="600"></canvas>
+                <div class="animation-controls">
+                    <button id="startBtn" class="btn btn-primary">▶ 开始建造</button>
+                    <button id="pauseBtn" class="btn btn-secondary">⏸ 暂停</button>
+                    <button id="resetBtn" class="btn btn-danger">🔄 重置</button>
+                    <button id="removeCenterBtn" class="btn btn-warning">拆除拱心石</button>
+                    <button id="earlyRemovalBtn" class="btn btn-danger">⚠ 提前拆模</button>
+                    <span id="phaseDisplay" class="phase-display">准备阶段</span>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="parameters">📐 参数设置</button>
+                    <button class="tab-btn" data-tab="analysis">⚖️ 结构分析</button>
+                    <button class="tab-btn" data-tab="bridges">🌉 古桥知识库</button>
+                </div>
+
+                <div class="tab-content active" id="tab-parameters">
+                    <div class="section">
+                        <h3>📐 桥型参数</h3>
+                        <div class="control-group">
+                            <label>跨度 (米): <span id="spanValue">20</span></label>
+                            <input type="range" id="span" min="10" max="40" value="20">
+                        </div>
+                        <div class="control-group">
+                            <label>矢跨比: <span id="riseSpanRatioValue">0.3</span></label>
+                            <input type="range" id="riseSpanRatio" min="0.1" max="0.5" step="0.05" value="0.3">
+                        </div>
+                        <div class="control-group">
+                            <label>石块数量: <span id="stoneCountValue">21</span></label>
+                            <input type="range" id="stoneCount" min="9" max="41" step="2" value="21">
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>📊 推力线显示</h3>
+                        <div class="control-group checkbox-group">
+                            <label><input type="checkbox" id="showIdealThrustLine" checked> 显示理想推力线</label>
+                        </div>
+                        <div class="control-group checkbox-group">
+                            <label><input type="checkbox" id="showActualThrustLine" checked> 显示实际推力线</label>
+                        </div>
+                        <div class="control-group checkbox-group">
+                            <label><input type="checkbox" id="showForcePoints" checked> 显示受力点</label>
+                        </div>
+                        <div class="control-group checkbox-group">
+                            <label><input type="checkbox" id="showStoneForces"> 显示石内力标注</label>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>🎬 建造进度</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p class="progress-text" id="progressText">0%</p>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-analysis">
+                    <div class="section">
+                        <h3>⚖️ 结构分析结果</h3>
+                        <div class="metric">
+                            <span class="label">稳定性评分:</span>
+                            <span id="stabilityScore" class="value good">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">最大沉降:</span>
+                            <span id="settlement" class="value">-- cm</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">硬化附加沉降:</span>
+                            <span id="hardeningSettlement" class="value">-- cm</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">水平推力:</span>
+                            <span id="horizontalThrust" class="value">-- kN</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">最大压应力:</span>
+                            <span id="compressiveStress" class="value">-- MPa</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">剪切应力:</span>
+                            <span id="shearStress" class="value">-- MPa</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">推力线偏差:</span>
+                            <span id="thrustLineDeviation" class="value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">摩擦安全系数:</span>
+                            <span id="frictionFactor" class="value">--</span>
+                        </div>
+                        <div class="metric">
+                            <span class="label">砂浆硬化进度:</span>
+                            <span id="mortarProgress" class="value">--%</span>
+                        </div>
+                        <div class="status-indicator" id="statusIndicator">
+                            <div class="status-light"></div>
+                            <span>等待分析</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>💾 保存与加载</h3>
+                        <div class="control-group">
+                            <label>设计名称:</label>
+                            <input type="text" id="designName" placeholder="输入设计名称...">
+                        </div>
+                        <div class="button-row">
+                            <button id="saveBtn" class="btn btn-success">💾 保存设计</button>
+                            <button id="loadBtn" class="btn btn-info">📂 加载设计</button>
+                        </div>
+                        <div class="design-list" id="designList">
+                            <p class="empty-text">暂无保存的设计</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-bridges">
+                    <div class="section">
+                        <h3>� 著名古桥</h3>
+                        <div class="ancient-bridge-list" id="ancientBridgeList">
+                            <p class="empty-text">加载中...</p>
+                        </div>
+                    </div>
+
+                    <div class="section" id="bridgeDetailSection" style="display:none;">
+                        <h3>📖 古桥详情</h3>
+                        <div class="bridge-detail" id="bridgeDetail">
+                        </div>
+                        <button id="applyBridgeParams" class="btn btn-primary" style="margin-top: 10px;">🎯 应用此桥参数</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>选择设计</h3>
+            <div id="modalDesignList"></div>
+            <button class="btn btn-secondary" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <script src="bridge-mechanics.js"></script>
+    <script src="bridge-simulator.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
